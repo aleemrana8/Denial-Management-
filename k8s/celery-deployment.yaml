@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: denial-celery-worker
+  namespace: denial-management
+  labels:
+    app: denial-celery-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: denial-celery-worker
+  template:
+    metadata:
+      labels:
+        app: denial-celery-worker
+    spec:
+      containers:
+        - name: celery-worker
+          image: denial-management/backend:latest
+          command: ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=info", "--concurrency=4", "-Q", "predictions,gpt,training"]
+          envFrom:
+            - secretRef:
+                name: denial-secrets
+            - configMapRef:
+                name: denial-config
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "4Gi"
+              cpu: "2000m"
+          volumeMounts:
+            - name: model-storage
+              mountPath: /app/app/ml/saved_models
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: model-pvc
