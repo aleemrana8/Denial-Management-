@@ -9,7 +9,7 @@ import {
   LayoutDashboard, FileText, Brain, TrendingUp, AlertTriangle,
   FileCode, Workflow, Activity, Settings, LogOut, ChevronLeft,
   ChevronRight, Shield, Zap, Ban, Building2, Bell, BarChart3,
-  CheckSquare, FlaskConical,
+  CheckSquare, FlaskConical, DollarSign, Bot, Radar,
 } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -23,6 +23,9 @@ const navItems = [
   { href: '/dashboard/ptl-queue', label: 'PTL Queue', icon: AlertTriangle, color: 'text-danger-400' },
   { href: '/dashboard/validation', label: 'Validation', icon: CheckSquare, color: 'text-success-400' },
   { href: '/dashboard/edi-parser', label: 'EDI Parser', icon: FileCode, color: 'text-accent-400' },
+  { href: '/dashboard/payer-intelligence', label: 'Payer Intel', icon: Radar, color: 'text-purple-400' },
+  { href: '/dashboard/revenue', label: 'Revenue Forecast', icon: DollarSign, color: 'text-emerald-400' },
+  { href: '/dashboard/ai-monitoring', label: 'AI Monitor', icon: Bot, color: 'text-pink-400' },
   { href: '/dashboard/reports', label: 'Reports', icon: BarChart3, color: 'text-primary-400' },
   { href: '/dashboard/practices', label: 'Practices', icon: Building2, color: 'text-accent-400' },
   { href: '/dashboard/pipeline', label: 'ML Pipeline', icon: Activity, color: 'text-success-400' },

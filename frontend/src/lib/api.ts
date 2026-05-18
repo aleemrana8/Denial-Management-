@@ -132,4 +132,28 @@ export const reportsAPI = {
   exportClaims: (params?: Record<string, unknown>) => api.get('/reports/export/claims', { params, responseType: 'blob' }),
 };
 
+export const payerIntelligenceAPI = {
+  profile: (payerId: string) => api.get(`/payer-intelligence/profile/${payerId}`),
+  strategy: (payerId: string) => api.get(`/payer-intelligence/strategy/${payerId}`),
+  comparison: () => api.get('/payer-intelligence/comparison'),
+  predictBehavior: (payerId: string, claimData: Record<string, unknown>) =>
+    api.post(`/payer-intelligence/predict-behavior/${payerId}`, claimData),
+};
+
+export const revenueAPI = {
+  forecast: (horizonDays?: number) => api.get('/revenue/forecast', { params: { horizon_days: horizonDays } }),
+  ftpr: () => api.get('/revenue/ftpr'),
+  arAgingPrediction: () => api.get('/revenue/ar-aging-prediction'),
+  riskAssessment: () => api.get('/revenue/risk-assessment'),
+};
+
+export const autoFixAPI = {
+  generateFixes: (claim: Record<string, unknown>) => api.post('/ai/auto-fix', claim),
+  fixWithPrediction: (claim: Record<string, unknown>) => api.post('/ai/auto-fix/with-prediction', claim),
+  stats: () => api.get('/ai/auto-fix/stats'),
+  agentProcess: (claim: Record<string, unknown>) => api.post('/ai/agent/process', claim),
+  agentBatch: (claims: Record<string, unknown>[]) => api.post('/ai/agent/batch', { claims }),
+  agentStats: () => api.get('/ai/agent/stats'),
+};
+
 export default api;

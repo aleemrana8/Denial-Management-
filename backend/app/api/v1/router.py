@@ -4,7 +4,8 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     auth, claims, predictions, dashboard, edi, health,
     denials, practices, notifications, ai_suggestions,
-    admin, validation, reports,
+    admin, validation, reports, payer_intelligence,
+    revenue, autofix,
 )
 
 api_router = APIRouter()
@@ -22,3 +23,6 @@ api_router.include_router(ai_suggestions.router, prefix="/ai-suggestions", tags=
 api_router.include_router(admin.router, prefix="/admin", tags=["Admin & Models"])
 api_router.include_router(validation.router, prefix="/validation", tags=["Claim Validation"])
 api_router.include_router(reports.router, prefix="/reports", tags=["Reports & Exports"])
+api_router.include_router(payer_intelligence.router, prefix="/payer-intelligence", tags=["Payer Intelligence"])
+api_router.include_router(revenue.router, prefix="/revenue", tags=["Revenue & Forecasting"])
+api_router.include_router(autofix.router, prefix="/ai", tags=["Auto-Fix & Multi-Agent"])
