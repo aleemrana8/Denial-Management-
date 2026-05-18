@@ -6,6 +6,7 @@ from app.api.v1.endpoints import (
     denials, practices, notifications, ai_suggestions,
     admin, validation, reports, payer_intelligence,
     revenue, autofix, tenants, workflow, mlops,
+    explainability,
 )
 
 api_router = APIRouter()
@@ -29,3 +30,4 @@ api_router.include_router(autofix.router, prefix="/ai", tags=["Auto-Fix & Multi-
 api_router.include_router(tenants.router, prefix="/tenants", tags=["Tenant Management"])
 api_router.include_router(workflow.router, prefix="/workflow", tags=["Workflow Automation"])
 api_router.include_router(mlops.router, prefix="/mlops", tags=["MLOps & Retraining"])
+api_router.include_router(explainability.router, prefix="/explainability", tags=["Explainability"])

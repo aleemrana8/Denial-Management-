@@ -1,0 +1,169 @@
+# Default values for denial-management helm chart
+replicaCount:
+  backend: 3
+  frontend: 2
+  celery: 2
+
+image:
+  backend:
+    repository: ghcr.io/aleemrana8/denial-management/backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  frontend:
+    repository: ghcr.io/aleemrana8/denial-management/frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+
+# Backend
+backend:
+  port: 8000
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
+      memory: "2Gi"
+      cpu: "1000m"
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilization: 70
+    targetMemoryUtilization: 80
+  env:
+    DB_HOST: "denial-db"
+    DB_PORT: "1433"
+    DB_NAME: "denial_management"
+    REDIS_HOST: "denial-management-redis-master"
+    REDIS_PORT: "6379"
+    LOG_LEVEL: "INFO"
+    GPT_MODEL: "gpt-4"
+
+# Frontend
+frontend:
+  port: 3000
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+# Celery Workers
+celery:
+  concurrency: 4
+  queues: "predictions,gpt,training,validation,reports"
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "500m"
+    limits:
+      memory: "4Gi"
+      cpu: "2000m"
+
+# Database
+database:
+  enabled: true
+  image: mcr.microsoft.com/mssql/server:2022-latest
+  storage: 20Gi
+  resources:
+    requests:
+      memory: "2Gi"
+      cpu: "500m"
+    limits:
+      memory: "4Gi"
+      cpu: "2000m"
+
+# Redis (Bitnami subchart)
+redis:
+  enabled: true
+  architecture: standalone
+  auth:
+    enabled: false
+  master:
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "100m"
+      limits:
+        memory: "512Mi"
+        cpu: "500m"
+
+# RabbitMQ (Bitnami subchart)
+rabbitmq:
+  enabled: true
+  auth:
+    username: guest
+    password: guest
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+
+# Ingress
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: denial-mgmt.example.com
+      paths:
+        - path: /api
+          pathType: Prefix
+          service: backend
+        - path: /ws
+          pathType: Prefix
+          service: backend
+        - path: /
+          pathType: Prefix
+          service: frontend
+  tls:
+    - secretName: denial-tls
+      hosts:
+        - denial-mgmt.example.com
+
+# Secrets (override via --set or external secret manager)
+secrets:
+  secretKey: "change-this-in-production"
+  dbUser: "sa"
+  dbPassword: "YourStrongPassword123!"
+  openaiApiKey: ""
+
+# Monitoring
+monitoring:
+  enabled: true
+  prometheus:
+    scrapeInterval: 15s
+  grafana:
+    enabled: true
+
+# PVC for ML models
+modelStorage:
+  enabled: true
+  size: 5Gi
+  accessMode: ReadWriteMany
+
+# Network Policies
+networkPolicies:
+  enabled: true
+
+# Pod Disruption Budget
+podDisruptionBudget:
+  backend:
+    minAvailable: 1
+  frontend:
+    minAvailable: 1

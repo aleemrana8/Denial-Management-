@@ -1,0 +1,16 @@
+apiVersion: v2
+name: denial-management
+description: AI Healthcare Revenue Cycle Intelligence Platform
+type: application
+version: 1.0.0
+appVersion: "3.0.0"
+
+dependencies:
+  - name: redis
+    version: "18.x.x"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: redis.enabled
+  - name: rabbitmq
+    version: "12.x.x"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: rabbitmq.enabled
