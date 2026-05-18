@@ -16,7 +16,8 @@ class User(Base):
     role = Column(String(50), nullable=False, default="viewer")  # admin, analyst, reviewer, viewer
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=False)
-    organization = Column(String(255), nullable=True)
+    organization = Column(String(255), nullable=True, index=True)  # tenant slug
+    tenant_id = Column(Integer, nullable=True, index=True)
     last_login = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))

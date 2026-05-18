@@ -24,6 +24,7 @@ import app.db.models.user  # noqa: F401
 import app.db.models.claim  # noqa: F401
 import app.db.models.audit  # noqa: F401
 import app.db.models.enterprise  # noqa: F401
+import app.db.models.tenant  # noqa: F401
 
 setup_logging()
 logger = logging.getLogger(__name__)

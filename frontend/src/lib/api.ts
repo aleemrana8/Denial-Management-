@@ -156,4 +156,32 @@ export const autoFixAPI = {
   agentStats: () => api.get('/ai/agent/stats'),
 };
 
+export const workflowAPI = {
+  evaluate: (claim: Record<string, unknown>) => api.post('/workflow/evaluate', claim),
+  evaluateBatch: (claims: Record<string, unknown>[]) => api.post('/workflow/evaluate-batch', { claims }),
+  getQueue: (params?: { role?: string; status?: string }) => api.get('/workflow/queue', { params }),
+  completeTask: (taskId: string) => api.post(`/workflow/tasks/${taskId}/complete`),
+  escalateTask: (taskId: string) => api.post(`/workflow/tasks/${taskId}/escalate`),
+  slaReport: () => api.get('/workflow/sla-report'),
+  addRule: (rule: Record<string, unknown>) => api.post('/workflow/rules', rule),
+};
+
+export const tenantAPI = {
+  create: (data: Record<string, unknown>) => api.post('/tenants/', data),
+  list: () => api.get('/tenants/'),
+  get: (slug: string) => api.get(`/tenants/${slug}`),
+  update: (slug: string, data: Record<string, unknown>) => api.patch(`/tenants/${slug}`, data),
+  getUsage: (slug: string) => api.get(`/tenants/${slug}/usage`),
+};
+
+export const mlopsAPI = {
+  getRegistry: () => api.get('/mlops/registry'),
+  registerModel: (data: Record<string, unknown>) => api.post('/mlops/register', data),
+  getDriftSummary: () => api.get('/mlops/drift'),
+  checkDrift: (modelType: string) => api.post(`/mlops/drift/check/${modelType}`),
+  triggerRetrain: (data: { model_type: string; trigger: string }) => api.post('/mlops/retrain', data),
+  completeRetrain: (data: Record<string, unknown>) => api.post('/mlops/retrain/complete', data),
+  getRetrainingHistory: () => api.get('/mlops/retrain/history'),
+};
+
 export default api;

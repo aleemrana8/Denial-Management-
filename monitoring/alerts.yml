@@ -1,0 +1,91 @@
+groups:
+  - name: denial-management-alerts
+    rules:
+      # API Availability
+      - alert: BackendDown
+        expr: up{job="denial-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend API is down"
+          description: "The denial management backend has been unreachable for > 1 minute."
+
+      # High Error Rate
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.05
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate (> 5%)"
+          description: "Backend error rate is {{ $value | humanizePercentage }} over last 5 minutes."
+
+      # Slow Response Time
+      - alert: SlowResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow API response time"
+          description: "95th percentile response time is {{ $value }}s (threshold: 2s)."
+
+      # ML Model Inference Latency
+      - alert: SlowInference
+        expr: histogram_quantile(0.95, rate(ml_inference_duration_seconds_bucket[5m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow ML inference"
+          description: "ML model inference P95 is {{ $value }}s (threshold: 5s)."
+
+      # Redis Connection Issues
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis is down"
+
+      # High Memory Usage
+      - alert: HighMemoryUsage
+        expr: container_memory_usage_bytes / container_spec_memory_limit_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container memory usage above 90%"
+          description: "{{ $labels.container }} is using {{ $value | humanizePercentage }} of its memory limit."
+
+      # Celery Queue Buildup
+      - alert: CeleryQueueBacklog
+        expr: celery_queue_length > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Celery task queue backlog"
+          description: "Queue has {{ $value }} pending tasks."
+
+      # Model Drift Detected
+      - alert: ModelDriftDetected
+        expr: model_drift_score > 0.2
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Model drift detected"
+          description: "PSI drift score is {{ $value }} for model {{ $labels.model_type }}."
+
+      # Denial Rate Spike
+      - alert: DenialRateSpike
+        expr: denial_rate_current > denial_rate_baseline * 1.2
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Denial rate spike detected"
+          description: "Current denial rate {{ $value | humanizePercentage }} is 20% above baseline."

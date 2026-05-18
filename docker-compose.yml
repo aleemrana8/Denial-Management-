@@ -1,6 +1,22 @@
 version: '3.9'
 
 services:
+  # API Gateway
+  nginx:
+    image: nginx:alpine
+    container_name: denial-gateway
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - denial-net
+    restart: unless-stopped
+
   backend:
     build: ./backend
     container_name: denial-backend

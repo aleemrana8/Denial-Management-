@@ -227,3 +227,100 @@ SELECT
 FROM claims
 WHERE ptl_risk_score > 25 AND claim_status IN ('submitted', 'pending')
 GO
+
+-- ============================================
+-- Tenants Table (Multi-Tenant SaaS)
+-- ============================================
+CREATE TABLE tenants (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(255) NOT NULL,
+    slug NVARCHAR(100) NOT NULL UNIQUE,
+    domain NVARCHAR(255) NULL,
+
+    -- Subscription
+    plan NVARCHAR(50) DEFAULT 'starter',
+    max_users INT DEFAULT 5,
+    max_claims_per_month INT DEFAULT 1000,
+    features NVARCHAR(MAX) NULL,  -- JSON
+
+    -- Contact
+    admin_email NVARCHAR(255) NOT NULL,
+    phone NVARCHAR(50) NULL,
+    address NVARCHAR(MAX) NULL,
+
+    -- HIPAA
+    baa_signed BIT DEFAULT 0,
+    baa_signed_date DATETIME2 NULL,
+    hipaa_contact NVARCHAR(255) NULL,
+
+    -- Config
+    settings NVARCHAR(MAX) NULL,  -- JSON
+    npi_numbers NVARCHAR(MAX) NULL,  -- JSON
+    payer_ids NVARCHAR(MAX) NULL,  -- JSON
+
+    -- Status
+    is_active BIT DEFAULT 1,
+    claims_this_month INT DEFAULT 0,
+    last_claim_at DATETIME2 NULL,
+    created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+    updated_at DATETIME2 DEFAULT SYSUTCDATETIME()
+);
+
+CREATE UNIQUE INDEX ix_tenants_slug ON tenants(slug);
+CREATE INDEX ix_tenants_domain ON tenants(domain);
+GO
+
+-- ============================================
+-- Tenant Usage Tracking
+-- ============================================
+CREATE TABLE tenant_usage (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    month NVARCHAR(7) NOT NULL,  -- YYYY-MM
+    claims_submitted INT DEFAULT 0,
+    predictions_made INT DEFAULT 0,
+    gpt_calls INT DEFAULT 0,
+    api_calls INT DEFAULT 0,
+    storage_mb FLOAT DEFAULT 0,
+    created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+    FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+);
+
+CREATE INDEX ix_tenant_usage ON tenant_usage(tenant_id, month);
+GO
+
+-- ============================================
+-- Workflow Tasks
+-- ============================================
+CREATE TABLE workflow_tasks (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    task_id NVARCHAR(50) NOT NULL UNIQUE,
+    claim_id NVARCHAR(50) NOT NULL,
+    tenant_id INT NULL,
+    action NVARCHAR(50) NOT NULL,
+    priority NVARCHAR(20) NOT NULL,
+    assigned_to INT NULL,
+    assigned_role NVARCHAR(50) DEFAULT 'reviewer',
+    reason NVARCHAR(500) NULL,
+    sla_deadline DATETIME2 NULL,
+    status NVARCHAR(30) DEFAULT 'pending',
+    created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+    completed_at DATETIME2 NULL,
+    FOREIGN KEY (assigned_to) REFERENCES users(id)
+);
+
+CREATE INDEX ix_workflow_status ON workflow_tasks(status);
+CREATE INDEX ix_workflow_priority ON workflow_tasks(priority, status);
+CREATE INDEX ix_workflow_claim ON workflow_tasks(claim_id);
+CREATE INDEX ix_workflow_assigned ON workflow_tasks(assigned_role, status);
+GO
+
+-- Add tenant_id to users table
+ALTER TABLE users ADD tenant_id INT NULL;
+CREATE INDEX ix_users_tenant ON users(tenant_id);
+GO
+
+-- Add tenant_id to claims table
+ALTER TABLE claims ADD tenant_id INT NULL;
+CREATE INDEX ix_claims_tenant ON claims(tenant_id);
+GO
